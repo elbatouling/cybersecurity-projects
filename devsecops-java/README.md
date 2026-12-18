@@ -25,7 +25,7 @@ flowchart LR
 
 | Area | Tools |
 |---|---|
-| Application | Java 21, Spring Boot, Spring Security, Maven |
+| Application | Java 21, Spring Boot 3.5, Spring Security, Maven |
 | Security tests | JUnit, MockMvc, `@WithMockUser` |
 | SCA and secret scanning | Trivy |
 | SAST | CodeQL (`security-extended` queries) |
@@ -48,9 +48,10 @@ flowchart LR
 - **Result:** 4 tests run, 0 failures after the fix.
 
 ### 2. Vulnerable dependency (SCA)
-- **Problem:** `commons-text 1.9` is affected by **CVE-2022-42889** (arbitrary code execution, known as "Text4Shell").
+- **Problem:** the lab added `commons-text 1.9`, which is affected by **CVE-2022-42889** (arbitrary code execution, known as "Text4Shell").
 - **Detection:** the Trivy job failed on HIGH/CRITICAL findings.
-- **Fix:** upgrade to a patched version (`[version used]`). The Trivy alert disappeared after the change.
+- **Fix:** I removed the vulnerable dependency from `pom.xml`. The application only needs Spring Boot Web and Security, so the library was not required.
+- **Result:** the Trivy alert disappeared and the pipeline went green again.
 
 ### 3. Secret scanning
 Trivy also looks for secrets in the repository. `.gitignore` excludes sensitive files, and no real keys were used during the lab.
@@ -80,7 +81,7 @@ I reintroduced the flaw on a `test/security-regression` branch and opened a pull
 | Control | Tool | Problem detected | Final result |
 |---|---|---|---|
 | Security testing | JUnit / MockMvc | USER could access admin route | Fixed, 4/4 tests pass |
-| SCA | Trivy | commons-text 1.9 (CVE-2022-42889) | Dependency upgraded |
+| SCA | Trivy | commons-text 1.9 (CVE-2022-42889) | Dependency removed |
 | Secret scanning | Trivy | `[none]` | No secrets exposed |
 | SAST | CodeQL | `[none / list]` | Analysis completed |
 | Security gates | Branch protection | Regression PR | Merge blocked |
